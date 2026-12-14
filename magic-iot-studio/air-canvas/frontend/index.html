@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Canvas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 20px; }
+    .container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .video-container {
+      position: relative;
+    }
+    video {
+      width: 640px;
+      height: 480px;
+      border-radius: 10px;
+      transform: scaleX(-1);
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 640px;
+      height: 480px;
+      transform: scaleX(-1);
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+    }
+    .color-picker {
+      display: flex;
+      gap: 10px;
+    }
+    .color {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+    .color.active { border-color: white; }
+    button {
+      padding: 10px 20px;
+      background: #00ff88;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #00ccff; }
+    .brush-size {
+      width: 100%;
+    }
+    .status {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 Air Canvas</h1>
+  
+  <div class="container">
+    <div class="video-container">
+      <video id="video"></video>
+      <canvas id="canvas"></canvas>
+    </div>
+    
+    <div class="controls">
+      <h3>Controls</h3>
+      <div class="color-picker">
+        <div class="color active" style="background: #ff0000" data-color="#ff0000"></div>
+        <div class="color" style="background: #00ff00" data-color="#00ff00"></div>
+        <div class="color" style="background: #0000ff" data-color="#0000ff"></div>
+        <div class="color" style="background: #ffff00" data-color="#ffff00"></div>
+        <div class="color" style="background: #ffffff" data-color="#ffffff"></div>
+      </div>
+      <label>Brush Size: <input type="range" class="brush-size" min="1" max="20" value="5"></label>
+      <button onclick="clearCanvas()">Clear</button>
+      <button onclick="saveDrawing()">Save to Cloud</button>
+      <button onclick="viewGallery()">View Gallery</button>
+      <div class="status" id="status">Initializing camera...</div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const status = document.getElementById('status');
+
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let currentColor = '#ff0000';
+    let brushSize = 5;
+
+    // set canvas size
+    canvas.width = 640;
+    canvas.height = 480;
+
+    // color picker
+    document.querySelectorAll('.color').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('.color').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        currentColor = c.dataset.color;
+      });
+    });
+
+    // brush size
+    document.querySelector('.brush-size').addEventListener('input', (e) => {
+      brushSize = e.target.value;
+    });
+
+    // clear canvas
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // save drawing (simulated - connect to Supabase)
+    function saveDrawing() {
+      const dataURL = canvas.toDataURL();
+      console.log('saving to cloud:', dataURL.substring(0, 50) + '...');
+      status.textContent = 'Saving to cloud...';
+      setTimeout(() => {
+        status.textContent = 'Saved! (connect to Supabase for real storage)';
+      }, 1000);
+    }
+
+    // view gallery (simulated)
+    function viewGallery() {
+      status.textContent = 'Gallery coming soon (Supabase integration)';
+    }
+
+    // mediapipe hands
+    const hands = new Hands({locateFile: (file) => {
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+    }});
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+
+    hands.onResults((results) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+        
+        // index finger tip (landmark 8)
+        const indexTip = landmarks[8];
+        const x = indexTip.x * canvas.width;
+        const y = indexTip.y * canvas.height;
+
+        // draw if thumb is also up (landmark 4)
+        const thumbTip = landmarks[4];
+        const thumbUp = thumbTip.y < landmarks[3].y;
+
+        if (thumbUp) {
+          if (isDrawing) {
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+          lastX = x;
+          lastY = y;
+          isDrawing = true;
+        } else {
+          isDrawing = false;
+        }
+
+        // draw hand landmarks
+        landmarks.forEach((landmark, i) => {
+          const lx = landmark.x * canvas.width;
+          const ly = landmark.y * canvas.height;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 5, 0, 2 * Math.PI);
+          ctx.fillStyle = i === 8 ? '#00ff88' : '#ffffff';
+          ctx.fill();
+        });
+      }
+    });
+
+    // camera
+    const camera = new Camera(video, {
+      onFrame: async () => {
+        await hands.send({image: video});
+      },
+      width: 640,
+      height: 480
+    });
+
+    camera.start()
+      .then(() => {
+        status.textContent = 'Camera ready - Use your hand to draw!';
+        status.style.color = '#00ff88';
+      })
+      .catch(err => {
+        status.textContent = 'Camera error: ' + err.message;
+        status.style.color = '#ff6b6b';
+      });
+  </script>
+</body>
+</html>

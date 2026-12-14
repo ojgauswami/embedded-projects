@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Gesture Wand - Phone Controller</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 20px; text-align: center; }
+    .wand {
+      width: 100px;
+      height: 300px;
+      background: linear-gradient(180deg, #c0c0c0 0%, #808080 100%);
+      border-radius: 10px;
+      margin: 30px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,255,136,0.3);
+    }
+    .wand::before {
+      content: '✨';
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 40px;
+      animation: glow 1s infinite;
+    }
+    @keyframes glow {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    .status {
+      padding: 15px 30px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .gesture-display {
+      font-size: 32px;
+      font-weight: bold;
+      color: #00ff88;
+      margin: 20px;
+    }
+    .calibration {
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      max-width: 300px;
+      text-align: center;
+    }
+    button {
+      padding: 15px 30px;
+      background: #00ff88;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🪄 Your Magic Wand</h1>
+  
+  <div class="status">
+    <strong>Status:</strong> <span id="status">Waiting for motion permission...</span>
+  </div>
+
+  <div class="wand"></div>
+  
+  <div class="gesture-display" id="gesture">—</div>
+
+  <div class="calibration">
+    <p>Move your phone to calibrate</p>
+    <button onclick="requestPermission()">Enable Motion</button>
+  </div>
+
+  <script>
+    const ws = new WebSocket('ws://localhost:3000');
+    const status = document.getElementById('status');
+    const gestureDisplay = document.getElementById('gesture');
+
+    let lastAlpha = 0;
+    let lastBeta = 0;
+    let lastGamma = 0;
+    let lastTime = 0;
+    let sampleCount = 0;
+    let alphaSum = 0;
+    let betaSum = 0;
+    let gammaSum = 0;
+
+    function requestPermission() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && 
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then(response => {
+            if (response === 'granted') {
+              window.addEventListener('deviceorientation', handleOrientation);
+              status.textContent = 'Motion enabled - Start waving!';
+              status.style.color = '#00ff88';
+            }
+          })
+          .catch(console.error);
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation);
+        status.textContent = 'Motion enabled - Start waving!';
+        status.style.color = '#00ff88';
+      }
+    }
+
+    function handleOrientation(event) {
+      const now = Date.now();
+      const alpha = event.alpha || 0;  // z-axis rotation
+      const beta = event.beta || 0;    // x-axis rotation
+      const gamma = event.gamma || 0;  // y-axis rotation
+
+      // detect circle gesture (continuous alpha rotation)
+      const alphaDiff = Math.abs(alpha - lastAlpha);
+      if (alphaDiff > 10 && sampleCount > 10) {
+        if (alphaSum / sampleCount > 50) {
+          sendGesture('circle');
+        }
+      }
+
+      // detect wave gesture (alternating gamma)
+      const gammaDiff = Math.abs(gamma - lastGamma);
+      if (gammaDiff > 15 && sampleCount > 5) {
+        sendGesture('wave');
+      }
+
+      // detect flick gesture (sudden beta change)
+      const betaDiff = Math.abs(beta - lastBeta);
+      if (betaDiff > 30 && now - lastTime < 200) {
+        sendGesture('flick');
+      }
+
+      // update for next sample
+      lastAlpha = alpha;
+      lastBeta = beta;
+      lastGamma = gamma;
+      lastTime = now;
+      sampleCount++;
+      alphaSum += alphaDiff;
+      betaSum += betaDiff;
+      gammaSum += gammaDiff;
+
+      // reset sums periodically
+      if (sampleCount > 50) {
+        sampleCount = 0;
+        alphaSum = 0;
+        betaSum = 0;
+        gammaSum = 0;
+      }
+    }
+
+    function sendGesture(gesture) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ gesture, timestamp: Date.now() }));
+        gestureDisplay.textContent = gesture.toUpperCase();
+        setTimeout(() => gestureDisplay.textContent = '—', 1000);
+      }
+    }
+
+    ws.onopen = () => {
+      console.log('connected to backend');
+    };
+  </script>
+</body>
+</html>

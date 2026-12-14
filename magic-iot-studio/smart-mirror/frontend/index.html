@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Mirror</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .mirror {
+      width: 100%;
+      max-width: 1200px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 40px;
+      backdrop-filter: blur(10px);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+    .time {
+      font-size: 72px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #00ff88, #00ccff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .date {
+      font-size: 24px;
+      opacity: 0.8;
+    }
+    .weather {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .weather-icon { font-size: 48px; }
+    .weather-temp { font-size: 36px; }
+    .weather-desc { font-size: 18px; opacity: 0.8; }
+    .widgets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .widget {
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 15px;
+      transition: transform 0.3s;
+    }
+    .widget:hover {
+      transform: translateY(-5px);
+    }
+    .widget-icon { font-size: 32px; margin-bottom: 10px; }
+    .widget-title { font-size: 18px; margin-bottom: 10px; }
+    .widget-value { font-size: 28px; font-weight: bold; }
+    .instructions {
+      margin-top: 40px;
+      text-align: center;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="mirror">
+    <div class="header">
+      <div>
+        <div class="time" id="time">00:00</div>
+        <div class="date" id="date">Loading...</div>
+      </div>
+      <div class="weather">
+        <div class="weather-icon" id="weather-icon">☀️</div>
+        <div>
+          <div class="weather-temp" id="weather-temp">--°C</div>
+          <div class="weather-desc" id="weather-desc">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="widgets">
+      <div class="widget">
+        <div class="widget-icon">📧</div>
+        <div class="widget-title">Unread Emails</div>
+        <div class="widget-value" id="emails">--</div>
+      </div>
+      <div class="widget">
+        <div class="widget-icon">📅</div>
+        <div class="widget-title">Today's Events</div>
+        <div class="widget-value" id="events">--</div>
+      </div>
+      <div class="widget">
+        <div class="widget-icon">🔋</div>
+        <div class="widget-title">Battery</div>
+        <div class="widget-value" id="battery">--%</div>
+      </div>
+      <div class="widget">
+        <div class="widget-icon">🌡️</div>
+        <div class="widget-title">Room Temp</div>
+        <div class="widget-value" id="room-temp">--°C</div>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <p>Open this on your phone in fullscreen for mirror mode</p>
+    </div>
+  </div>
+
+  <script>
+    // update time
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('time').textContent = 
+        now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('date').textContent = 
+        now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // weather (simulated - add OpenWeather API key for real data)
+    function updateWeather() {
+      // simulated data
+      const icons = ['☀️', '⛅', '🌧️', '❄️'];
+      const temps = [22, 25, 18, 5];
+      const descs = ['Sunny', 'Partly Cloudy', 'Rainy', 'Snowy'];
+      const idx = Math.floor(Math.random() * icons.length);
+      
+      document.getElementById('weather-icon').textContent = icons[idx];
+      document.getElementById('weather-temp').textContent = temps[idx] + '°C';
+      document.getElementById('weather-desc').textContent = descs[idx];
+    }
+    updateWeather();
+
+    // widgets (simulated - connect to real APIs)
+    document.getElementById('emails').textContent = Math.floor(Math.random() * 10);
+    document.getElementById('events').textContent = Math.floor(Math.random() * 5);
+    
+    // battery
+    if (navigator.getBattery) {
+      navigator.getBattery().then(battery => {
+        document.getElementById('battery').textContent = Math.round(battery.level * 100) + '%';
+      });
+    }
+
+    // room temp (simulated - connect to IoT sensor)
+    document.getElementById('room-temp').textContent = '24°C';
+  </script>
+</body>
+</html>

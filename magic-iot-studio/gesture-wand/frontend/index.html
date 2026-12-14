@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic Gesture Wand</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 30px; text-align: center; }
+    .status {
+      padding: 15px 30px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 600px;
+      width: 100%;
+    }
+    .control {
+      padding: 30px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .control.active {
+      background: rgba(0,255,136,0.3);
+      box-shadow: 0 0 20px rgba(0,255,136,0.5);
+    }
+    .icon { font-size: 40px; margin-bottom: 10px; }
+    .label { font-size: 14px; opacity: 0.8; }
+    .gesture { font-size: 24px; font-weight: bold; margin-top: 10px; }
+    .instructions {
+      margin-top: 40px;
+      max-width: 600px;
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .instructions h3 { margin-bottom: 15px; }
+    .instructions ul { list-style: none; }
+    .instructions li { margin: 10px 0; padding-left: 20px; }
+    .instructions li::before { content: '→ '; color: #00ff88; }
+  </style>
+</head>
+<body>
+  <h1>🪄 Magic Gesture Wand</h1>
+  
+  <div class="status">
+    <strong>Status:</strong> <span id="status">Connecting...</span>
+  </div>
+
+  <div class="controls">
+    <div class="control" id="light">
+      <div class="icon">💡</div>
+      <div class="label">Smart Light</div>
+      <div class="gesture" id="light-gesture">—</div>
+    </div>
+    <div class="control" id="music">
+      <div class="icon">🎵</div>
+      <div class="label">Music</div>
+      <div class="gesture" id="music-gesture">—</div>
+    </div>
+    <div class="control" id="notification">
+      <div class="icon">🔔</div>
+      <div class="label">Notification</div>
+      <div class="gesture" id="notification-gesture">—</div>
+    </div>
+  </div>
+
+  <div class="instructions">
+    <h3>📱 How to Use (Phone as Wand)</h3>
+    <ul>
+      <li>Open phone browser and navigate to this URL</li>
+      <li>Grant motion sensor permissions</li>
+      <li>Circle gesture → Toggle smart light</li>
+      <li>Wave gesture → Play/pause music</li>
+      <li>Flick gesture → Send notification</li>
+    </ul>
+  </div>
+
+  <script>
+    const ws = new WebSocket('ws://localhost:3000');
+    const status = document.getElementById('status');
+
+    ws.onopen = () => {
+      status.textContent = 'Connected - Move your phone!';
+      status.style.color = '#00ff88';
+    };
+
+    ws.onclose = () => {
+      status.textContent = 'Disconnected';
+      status.style.color = '#ff6b6b';
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log('gesture:', data);
+
+      // clear all active states
+      document.querySelectorAll('.control').forEach(c => c.classList.remove('active'));
+
+      // activate based on gesture
+      if (data.gesture === 'circle') {
+        document.getElementById('light').classList.add('active');
+        document.getElementById('light-gesture').textContent = 'Circle';
+      } else if (data.gesture === 'wave') {
+        document.getElementById('music').classList.add('active');
+        document.getElementById('music-gesture').textContent = 'Wave';
+      } else if (data.gesture === 'flick') {
+        document.getElementById('notification').classList.add('active');
+        document.getElementById('notification-gesture').textContent = 'Flick';
+      }
+    };
+  </script>
+</body>
+</html>
