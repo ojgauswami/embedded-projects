@@ -42,3 +42,4 @@ Study the projects **one at a time, in this order**:
 
 Each project README contains: What It Does, Components Needed, Pin Connections, Step-by-Step
 How It Works, and Expected Serial Monitor Output.
+
