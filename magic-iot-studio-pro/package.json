@@ -1,0 +1,23 @@
+{
+  "name": "magic-iot-studio-pro",
+  "version": "1.0.0",
+  "description": "Professional IoT Studio - Native Apps with Multi-Device Control",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^1.11.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
