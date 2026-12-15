@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Magic IoT Studio</title>
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -98,6 +99,7 @@
       padding: 24px;
       text-align: center;
       transition: all 0.3s;
+      cursor: pointer;
     }
     .control-card:hover {
       background: rgba(255,255,255,0.1);
@@ -116,9 +118,28 @@
       color: #666;
       margin-top: 8px;
     }
+    .status-bar {
+      padding: 16px 40px;
+      background: rgba(0, 122, 255, 0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-dot.connected { background: #34C759; }
+    .status-dot.disconnected { background: #FF3B30; }
+    .status-text {
+      font-size: 14px;
+      color: #8E8E93;
+    }
   </style>
 </head>
 <body>
+  <div class="status-bar">
+    <div id="connection-status" class="status-dot disconnected"></div>
+    <span class="status-text" id="connection-text">Disconnected</span>
+  </div>
+  
   <div class="header">
     <div class="title">Magic IoT Studio</div>
   </div>
@@ -126,7 +147,7 @@
   <div class="main">
     <div class="sidebar">
       <h3 style="margin-bottom: 20px;">Connected Devices</h3>
-      <div class="device-item active">
+      <div class="device-item active" data-device-id="phone">
         <div class="device-name">This Phone</div>
         <div class="device-type">phone</div>
         <div class="status">
@@ -134,7 +155,7 @@
           <span class="status-text">Online</span>
         </div>
       </div>
-      <div class="device-item">
+      <div class="device-item" data-device-id="earbuds">
         <div class="device-name">Wireless Earbuds</div>
         <div class="device-type">earbuds</div>
         <div class="status">
@@ -142,7 +163,7 @@
           <span class="status-text">Offline</span>
         </div>
       </div>
-      <div class="device-item">
+      <div class="device-item" data-device-id="laptop">
         <div class="device-name">Laptop</div>
         <div class="device-type">laptop</div>
         <div class="status">
@@ -155,57 +176,149 @@
     <div class="content">
       <h2 style="margin-bottom: 24px;">Control Panel</h2>
       <div class="control-grid">
-        <div class="control-card">
+        <div class="control-card" data-action="light_toggle">
           <div class="control-icon">💡</div>
           <div class="control-label">Smart Light</div>
-          <div class="control-status">Off</div>
+          <div class="control-status" id="light-status">Off</div>
         </div>
-        <div class="control-card">
+        <div class="control-card" data-action="music_play">
           <div class="control-icon">🎵</div>
           <div class="control-label">Music</div>
-          <div class="control-status">Paused</div>
+          <div class="control-status" id="music-status">Paused</div>
         </div>
-        <div class="control-card">
+        <div class="control-card" data-action="notification_send">
           <div class="control-icon">🔔</div>
           <div class="control-label">Notifications</div>
-          <div class="control-status">3 unread</div>
+          <div class="control-status" id="notification-status">3 unread</div>
         </div>
         <div class="control-card">
           <div class="control-icon">🌡️</div>
           <div class="control-label">Temperature</div>
           <div class="control-status">24°C</div>
         </div>
-        <div class="control-card">
+        <div class="control-card" data-action="fan_toggle">
           <div class="control-icon">💨</div>
           <div class="control-label">Fan</div>
-          <div class="control-status">Off</div>
+          <div class="control-status" id="fan-status">Off</div>
         </div>
-        <div class="control-card">
+        <div class="control-card" data-action="tv_toggle">
           <div class="control-icon">📺</div>
           <div class="control-label">TV</div>
-          <div class="control-status">Off</div>
+          <div class="control-status" id="tv-status">Off</div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // connect to backend via websocket
-    const socket = io('http://localhost:3000');
+    // Connect to backend
+    const socket = io('http://localhost:3000', {
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionAttempts: 5
+    });
+
+    const connectionStatus = document.getElementById('connection-status');
+    const connectionText = document.getElementById('connection-text');
 
     socket.on('connect', () => {
-      console.log('connected to backend');
+      console.log('Connected to backend');
+      connectionStatus.className = 'status-dot connected';
+      connectionText.textContent = 'Connected';
+    });
+
+    socket.on('disconnect', () => {
+      console.log('Disconnected from backend');
+      connectionStatus.className = 'status-dot disconnected';
+      connectionText.textContent = 'Disconnected';
+    });
+
+    socket.on('connect_error', (error) => {
+      console.error('Connection error:', error);
+      connectionStatus.className = 'status-dot disconnected';
+      connectionText.textContent = 'Connection failed';
     });
 
     socket.on('gesture:detected', (data) => {
-      console.log('gesture:', data);
-      // update UI based on gesture
+      console.log('Gesture detected:', data);
+      // Handle gesture
+      if (data.gesture === 'circle') {
+        toggleDevice('light');
+      } else if (data.gesture === 'wave') {
+        toggleDevice('music');
+      } else if (data.gesture === 'flick') {
+        sendNotification();
+      }
     });
 
     socket.on('voice:command', (data) => {
-      console.log('voice command:', data);
-      // execute command
+      console.log('Voice command:', data);
+      // Handle voice command
+      executeCommand(data.command);
     });
+
+    // Device selection
+    document.querySelectorAll('.device-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.device-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const deviceId = item.dataset.deviceId;
+        console.log('Selected device:', deviceId);
+        socket.emit('device:select', deviceId);
+      });
+    });
+
+    // Control cards
+    document.querySelectorAll('.control-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const action = card.dataset.action;
+        if (action) {
+          socket.emit('iot:action', { action, timestamp: new Date() });
+        }
+      });
+    });
+
+    function toggleDevice(device) {
+      const statusEl = document.getElementById(`${device}-status`);
+      if (statusEl) {
+        const isOn = statusEl.textContent === 'On';
+        statusEl.textContent = isOn ? 'Off' : 'On';
+        socket.emit('iot:action', { 
+          action: `${device}_toggle`, 
+          timestamp: new Date() 
+        });
+      }
+    }
+
+    function sendNotification() {
+      const statusEl = document.getElementById('notification-status');
+      if (statusEl) {
+        const count = parseInt(statusEl.textContent) || 0;
+        statusEl.textContent = `${count + 1} unread`;
+        socket.emit('iot:action', { 
+          action: 'notification_send', 
+          timestamp: new Date() 
+        });
+      }
+    }
+
+    function executeCommand(command) {
+      const commands = {
+        'light_on': () => document.getElementById('light-status').textContent = 'On',
+        'light_off': () => document.getElementById('light-status').textContent = 'Off',
+        'light_toggle': () => toggleDevice('light'),
+        'music_play': () => document.getElementById('music-status').textContent = 'Playing',
+        'music_pause': () => document.getElementById('music-status').textContent = 'Paused',
+        'fan_on': () => document.getElementById('fan-status').textContent = 'On',
+        'fan_off': () => document.getElementById('fan-status').textContent = 'Off',
+        'tv_on': () => document.getElementById('tv-status').textContent = 'On',
+        'tv_off': () => document.getElementById('tv-status').textContent = 'Off'
+      };
+
+      if (commands[command]) {
+        commands[command]();
+      }
+    }
   </script>
 </body>
 </html>
