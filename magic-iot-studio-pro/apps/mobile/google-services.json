@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "839268453594",
+    "project_id": "imagiciot",
+    "storage_bucket": "imagiciot.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:839268453594:android:732f82a5f40edbc329a9e3",
+        "android_client_info": {
+          "package_name": "com.imagiciot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnV9Qb-570vVk8YtTz-pPPIaCfa2lwjS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

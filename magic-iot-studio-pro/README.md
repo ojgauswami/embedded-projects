@@ -1,11 +1,12 @@
 <div align="center">
 
-  <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.0-blue" alt="Version">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop-lightgrey" alt="Platforms">
   <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status">
+  <img src="https://img.shields.io/badge/OTA-updates-orange" alt="OTA Updates">
 
-  <h1 align="center">Magic IoT Studio</h1>
+  <h1 align="center">Magic IoT Studio Pro</h1>
   
   <p align="center">
     <em>Professional IoT Control Platform — Native Apps with Multi-Device Support</em>
@@ -16,6 +17,7 @@
   </p>
 
   <h3 align="center">
+    <a href="#download">Download</a> •
     <a href="#features">Features</a> •
     <a href="#installation">Installation</a> •
     <a href="#architecture">Architecture</a> •
@@ -23,6 +25,17 @@
   </h3>
 
 </div>
+
+---
+
+## 📱 Download Latest APK
+
+**[⬇️ Download Magic IoT Studio Pro v2.0.0](https://github.com/ojgauswami/embedded-projects/releases/latest)**
+
+**Latest Release:** December 15, 2026  
+**What's New:** iOS 18 UI/UX, Firebase backend, OTA updates, security enhancements
+
+[View All Releases & Release Notes](RELEASES.md)
 
 ---
 
@@ -62,12 +75,14 @@ Magic IoT Studio is a professional-grade IoT control platform that transforms yo
 - "TV on/off" → TV control
 
 ### Professional Features
-- 🎨 iOS 18 design language
-- ⚡ 60fps smooth animations
+- 🎨 iOS 18 design language with glassmorphism
+- ⚡ 60fps smooth animations (Reanimated 3)
 - 🔄 Real-time WebSocket communication
-- 💾 Cloud sync with Supabase
-- 🔐 Secure authentication
+- ☁️ Cloud sync with Firebase (free tier)
+- 🔐 Enterprise-grade security
 - 📊 Professional architecture
+- 🔄 OTA updates (no Play Store needed)
+- 📱 Multi-device support (phone, earbuds, laptop)
 
 ---
 
@@ -137,9 +152,18 @@ npm start
 
 ### Download APK
 
-1. Go to [Releases](https://github.com/ojgauswami/embedded-projects/releases)
-2. Download `magic-iot-studio-1.0.0.apk`
-3. Install on Android device
+**Easiest way:** [Download from Releases](https://github.com/ojgauswami/embedded-projects/releases/latest)
+
+**Or build from source:**
+
+```bash
+cd apps/mobile
+npm install
+eas login
+eas build --platform android --profile preview
+```
+
+See [RELEASES.md](RELEASES.md) for detailed release notes and download links.
 
 ---
 
@@ -164,7 +188,8 @@ npm start
          └───────────┬───────────┘
                      │
          ┌───────────▼───────────┐
-         │   Database (Supabase) │
+         │   Database (Firebase) │
+         │  - Real-time Sync     │
          │  - Device Registry    │
          │  - IoT Actions Log    │
          │  - Automation Rules   │
@@ -181,7 +206,7 @@ npm start
 | **Desktop** | Electron |
 | **Backend** | Node.js + TypeScript |
 | **Real-time** | Socket.io |
-| **Database** | Supabase (PostgreSQL) |
+| **Database** | Firebase (Realtime) |
 | **Build** | Turborepo (Monorepo) |
 | **Design** | iOS Human Interface Guidelines |
 
@@ -223,7 +248,7 @@ Built with passion for innovation and hardware-constrained IoT solutions.
 
 - React Native team for amazing framework
 - Expo for simplified development
-- Supabase for excellent database solution
+- Firebase for excellent real-time database
 - The open-source community
 
 ---
