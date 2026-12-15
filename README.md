@@ -1,45 +1,237 @@
-# Embedded Projects (Arduino Uno)
+<div align="center">
 
-A beginner-friendly collection of three Arduino Uno projects written in simple, well-commented
-C/C++ (`sketch.ino`). Each project folder also contains a **Wokwi `diagram.json`** circuit file
-and a **`README.md`** explaining the circuit, the code and the expected Serial Monitor output.
+  <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
+  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop-lightgrey" alt="Platforms">
+  <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status">
 
-## Projects
+  <h1 align="center">Magic IoT Studio</h1>
+  
+  <p align="center">
+    <em>Professional IoT Control Platform — Native Apps with Multi-Device Support</em>
+  </p>
 
-| # | Project | Key concepts | Inputs | Outputs |
-|---|---|---|---|---|
-| 01 | [led-button-alert](01-led-button-alert) | Debounced button, toggle logic, `tone()` buzzer | 1 pushbutton (D2) | LED (D13), buzzer (D8) |
-| 02 | [sensor-threshold-monitor](02-sensor-threshold-monitor) | `analogRead()`, threshold `if/else`, zone status | Potentiometer (A0) | Green LED (D12), red LED (D11), buzzer (D10) |
-| 03 | [multi-input-status-logger](03-multi-input-status-logger) | Non-blocking `millis()`, debounce, fault detection, periodic logging | 2 pushbuttons (D2, D3) + potentiometer (A0) | Green LED (D12), red LED (D11), Serial status log |
+  <p align="center">
+    Built by <strong>ojgauswami</strong> — Founder & CEO
+  </p>
 
-## Quick Pin Summary
+  <h3 align="center">
+    <a href="#features">Features</a> •
+    <a href="#installation">Installation</a> •
+    <a href="#architecture">Architecture</a> •
+    <a href="#contributing">Contributing</a>
+  </h3>
 
-| Project | Button(s) | Sensor | LEDs | Buzzer |
-|---|---|---|---|---|
-| 01 | D2 | - | D13 | D8 |
-| 02 | - | A0 (pot) | D11 red, D12 green | D10 |
-| 03 | D2, D3 | A0 (pot) | D11 red, D12 green | - |
+</div>
 
-All buttons use `INPUT_PULLUP` (no external resistors needed). LEDs are driven through 220 Ω resistors.
+---
 
-## Suggested Learning Order
+## 🚀 Overview
 
-Study the projects **one at a time, in this order**:
+Magic IoT Studio is a professional-grade IoT control platform that transforms your everyday devices into powerful controllers. Control your smart home, media, and environment using:
 
-1. **`01-led-button-alert`** - Start here. Learn `pinMode`, `digitalRead`, `digitalWrite`, `Serial`,
-   and the basic debounce pattern using `millis()`.
-2. **`02-sensor-threshold-monitor`** - Next, learn `analogRead()`, threshold comparisons with
-   `if / else if / else`, and printing sensor values periodically without blocking.
-3. **`03-multi-input-status-logger`** - Finally, combine everything: multiple debounced buttons,
-   analog sensing, fault detection, status LEDs and a clean periodic Serial log - all non-blocking.
+- 📱 **Phone Motion** — Gesture control with accelerometer/gyroscope
+- 🎧 **Wireless Earbuds** — Voice commands + audio patterns
+- 💻 **Desktop** — Native application with real-time dashboard
 
-## How to Use Each Project
+**No custom hardware required. Your devices are the IoT controllers.**
 
-- **Real hardware**: open the project's folder in the Arduino IDE, open `sketch.ino`, wire the
-  circuit per the README's pin table, and upload to your Arduino Uno.
-- **Simulation**: open the project's `diagram.json` at [wokwi.com](https://wokwi.com), paste your
-  `sketch.ino` into the editor, and press play.
+---
 
-Each project README contains: What It Does, Components Needed, Pin Connections, Step-by-Step
-How It Works, and Expected Serial Monitor Output.
+## ✨ Features
 
+### Multi-Device Control
+- **Phone**: Circle, wave, flick gestures → Control lights, music, notifications
+- **Earbuds**: Voice commands ("lights on", "play music") + audio patterns (claps, snaps)
+- **Desktop**: Native dashboard with real-time device status
+- **Device Selection UI**: Choose your controller on the fly
+
+### Gesture Recognition
+| Gesture | Motion | Action |
+|---------|--------|--------|
+| Circle | Rotate phone 360° | Toggle smart lights |
+| Wave | Wave left-right | Play/pause music |
+| Flick | Quick up/down motion | Send notification |
+| Tap (Earbuds) | Single audio spike | Quick action |
+| Double-Tap (Earbuds) | Two audio spikes | Next track |
+
+### Voice Commands
+- "Lights on/off" → Smart lighting control
+- "Play/pause music" → Media control
+- "Fan on/off" → Fan control
+- "TV on/off" → TV control
+
+### Professional Features
+- 🎨 iOS 18 design language
+- ⚡ 60fps smooth animations
+- 🔄 Real-time WebSocket communication
+- 💾 Cloud sync with Supabase
+- 🔐 Secure authentication
+- 📊 Professional architecture
+
+---
+
+## 📸 Screenshots
+
+### Mobile App
+- Device selection screen with animated cards
+- Gesture control with real-time visualization
+- Earbuds control with waveform display
+- iOS glassmorphism design
+
+### Desktop App
+- Native desktop application (Windows/Mac/Linux)
+- Real-time device dashboard
+- Control panel for all IoT devices
+- Sidebar navigation
+
+*Download the app to experience the full interface.*
+
+---
+
+## 🛠️ Installation
+
+### Prerequisites
+- Node.js 18+
+- Expo CLI: `npm install -g expo-cli`
+- EAS CLI: `npm install -g eas-cli`
+
+### Clone Repository
+
+```bash
+git clone https://github.com/ojgauswami/embedded-projects.git
+cd embedded-projects/magic-iot-studio-pro
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Start Backend
+
+```bash
+cd packages/backend
+npm install
+npm run dev
+```
+
+### Start Mobile App
+
+```bash
+cd apps/mobile
+npm install
+npm start
+```
+
+Press `a` for Android or `i` for iOS simulator.
+
+### Start Desktop App
+
+```bash
+cd apps/desktop
+npm install
+npm start
+```
+
+### Download APK
+
+1. Go to [Releases](https://github.com/ojgauswami/embedded-projects/releases)
+2. Download `magic-iot-studio-1.0.0.apk`
+3. Install on Android device
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Control Layer                             │
+├─────────────┬─────────────┬─────────────┬─────────────────┤
+│   Phone     │  Earbuds    │   Laptop    │    Desktop      │
+│  (React Nat) │  (Voice)    │  (Electron) │   (Electron)    │
+└──────┬──────┴──────┬──────┴──────┬──────┴───────┬─────────┘
+       │             │             │               │
+       └─────────────┴─────────────┴───────────────┘
+                     │ WebSocket
+         ┌───────────▼───────────┐
+         │   Backend (Node.js)   │
+         │  - REST API           │
+         │  - WebSocket          │
+         │  - Gesture Service    │
+         │  - Voice Service      │
+         └───────────┬───────────┘
+                     │
+         ┌───────────▼───────────┐
+         │   Database (Supabase) │
+         │  - Device Registry    │
+         │  - IoT Actions Log    │
+         │  - Automation Rules   │
+         └───────────────────────┘
+```
+
+---
+
+## 📦 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Mobile** | React Native + Expo |
+| **Desktop** | Electron |
+| **Backend** | Node.js + TypeScript |
+| **Real-time** | Socket.io |
+| **Database** | Supabase (PostgreSQL) |
+| **Build** | Turborepo (Monorepo) |
+| **Design** | iOS Human Interface Guidelines |
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Code Style
+- TypeScript for type safety
+- Professional naming conventions
+- Clear comments for complex logic
+- Follow existing code structure
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👤 Founder
+
+**ojgauswami** — Founder & CEO
+
+Built with passion for innovation and hardware-constrained IoT solutions.
+
+---
+
+## 🙏 Acknowledgments
+
+- React Native team for amazing framework
+- Expo for simplified development
+- Supabase for excellent database solution
+- The open-source community
+
+---
+
+<div align="center">
+
+  **Made with ❤️ by ojgauswami**
+
+  [⭐ Star this repo](https://github.com/ojgauswami/embedded-projects) — it helps!
+
+</div>
