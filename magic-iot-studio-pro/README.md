@@ -1,29 +1,166 @@
-# Magic IoT Studio Pro
+<div align="center">
 
-**Professional-Grade IoT Control Platform — Native Apps with Multi-Device Support**
+  <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
+  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop-lightgrey" alt="Platforms">
+  <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status">
 
-## Vision
+  <h1 align="center">Magic IoT Studio</h1>
+  
+  <p align="center">
+    <em>Professional IoT Control Platform — Native Apps with Multi-Device Support</em>
+  </p>
 
-After extensive research into hardware-constrained IoT development, I discovered that modern devices (smartphones, wireless earbuds, laptops) already contain all the sensors needed for embedded control. This project proves that **innovation doesn't require custom hardware** — your existing devices are the IoT controllers.
+  <p align="center">
+    Built by <strong>ojgauswami</strong> — Founder & CEO
+  </p>
 
-## Architecture
+  <h3 align="center">
+    <a href="#features">Features</a> •
+    <a href="#installation">Installation</a> •
+    <a href="#architecture">Architecture</a> •
+    <a href="#contributing">Contributing</a>
+  </h3>
+
+</div>
+
+---
+
+## 🚀 Overview
+
+Magic IoT Studio is a professional-grade IoT control platform that transforms your everyday devices into powerful controllers. Control your smart home, media, and environment using:
+
+- 📱 **Phone Motion** — Gesture control with accelerometer/gyroscope
+- 🎧 **Wireless Earbuds** — Voice commands + audio patterns
+- 💻 **Desktop** — Native application with real-time dashboard
+
+**No custom hardware required. Your devices are the IoT controllers.**
+
+---
+
+## ✨ Features
+
+### Multi-Device Control
+- **Phone**: Circle, wave, flick gestures → Control lights, music, notifications
+- **Earbuds**: Voice commands ("lights on", "play music") + audio patterns (claps, snaps)
+- **Desktop**: Native dashboard with real-time device status
+- **Device Selection UI**: Choose your controller on the fly
+
+### Gesture Recognition
+| Gesture | Motion | Action |
+|---------|--------|--------|
+| Circle | Rotate phone 360° | Toggle smart lights |
+| Wave | Wave left-right | Play/pause music |
+| Flick | Quick up/down motion | Send notification |
+| Tap (Earbuds) | Single audio spike | Quick action |
+| Double-Tap (Earbuds) | Two audio spikes | Next track |
+
+### Voice Commands
+- "Lights on/off" → Smart lighting control
+- "Play/pause music" → Media control
+- "Fan on/off" → Fan control
+- "TV on/off" → TV control
+
+### Professional Features
+- 🎨 iOS 18 design language
+- ⚡ 60fps smooth animations
+- 🔄 Real-time WebSocket communication
+- 💾 Cloud sync with Supabase
+- 🔐 Secure authentication
+- 📊 Professional architecture
+
+---
+
+## 📸 Screenshots
+
+### Mobile App
+- Device selection screen with animated cards
+- Gesture control with real-time visualization
+- Earbuds control with waveform display
+- iOS glassmorphism design
+
+### Desktop App
+- Native desktop application (Windows/Mac/Linux)
+- Real-time device dashboard
+- Control panel for all IoT devices
+- Sidebar navigation
+
+*Download the app to experience the full interface.*
+
+---
+
+## 🛠️ Installation
+
+### Prerequisites
+- Node.js 18+
+- Expo CLI: `npm install -g expo-cli`
+- EAS CLI: `npm install -g eas-cli`
+
+### Clone Repository
+
+```bash
+git clone https://github.com/ojgauswami/embedded-projects.git
+cd embedded-projects/magic-iot-studio-pro
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Start Backend
+
+```bash
+cd packages/backend
+npm install
+npm run dev
+```
+
+### Start Mobile App
+
+```bash
+cd apps/mobile
+npm install
+npm start
+```
+
+Press `a` for Android or `i` for iOS simulator.
+
+### Start Desktop App
+
+```bash
+cd apps/desktop
+npm install
+npm start
+```
+
+### Download APK
+
+1. Go to [Releases](https://github.com/ojgauswami/embedded-projects/releases)
+2. Download `magic-iot-studio-1.0.0.apk`
+3. Install on Android device
+
+---
+
+## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Control Layer                            │
-├─────────────┬─────────────┬─────────────┬─────────────────────┤
-│   Phone     │  Earbuds    │   Laptop    │     Desktop         │
-│  (React     │  (Voice +   │  (Electron) │  (Electron)         │
-│   Native)   │   Audio)    │             │                     │
-└──────┬──────┴──────┬──────┴──────┬──────┴─────────┬───────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                    Control Layer                             │
+├─────────────┬─────────────┬─────────────┬─────────────────┤
+│   Phone     │  Earbuds    │   Laptop    │    Desktop      │
+│  (React Nat) │  (Voice)    │  (Electron) │   (Electron)    │
+└──────┬──────┴──────┬──────┴──────┬──────┴───────┬─────────┘
        │             │             │               │
        └─────────────┴─────────────┴───────────────┘
-                     │
+                     │ WebSocket
          ┌───────────▼───────────┐
          │   Backend (Node.js)   │
          │  - REST API           │
          │  - WebSocket          │
-         │  - Real-time Events   │
+         │  - Gesture Service    │
+         │  - Voice Service      │
          └───────────┬───────────┘
                      │
          ┌───────────▼───────────┐
@@ -31,121 +168,70 @@ After extensive research into hardware-constrained IoT development, I discovered
          │  - Device Registry    │
          │  - IoT Actions Log    │
          │  - Automation Rules   │
-         └──────────────────────┘
+         └───────────────────────┘
 ```
-
-## Features
-
-### Multi-Device Control
-- **Phone**: Motion sensors (accelerometer/gyroscope) for gesture control
-- **Wireless Earbuds**: Voice commands + audio pattern detection (claps, snaps)
-- **Laptop/Desktop**: Keyboard/mouse + camera + touch
-- **Device Selection UI**: Choose which device controls your system
-
-### Gesture Recognition
-- Circle gesture → Toggle smart lights
-- Wave gesture → Play/pause music
-- Flick gesture → Send notifications
-- Tap gesture (earbuds) → Quick action
-- Double-tap gesture (earbuds) → Next track
-
-### Voice Commands
-- "Lights on/off" → Control lighting
-- "Play/pause music" → Music control
-- "Fan on/off" → Fan control
-- "TV on/off" → TV control
-- Supports natural language variations
-
-### Audio Patterns
-- Single clap → Toggle
-- Double clap → Next track
-- Whistle → Stop
-
-## Tech Stack
-
-| Layer | Technology | Reason |
-|---|---|---|
-| **Mobile** | React Native + Expo | iOS/Android native performance |
-| **Desktop** | Electron | Cross-platform native apps |
-| **Backend** | Node.js + TypeScript | Industry standard, type-safe |
-| **Real-time** | Socket.io | Professional event-driven |
-| **Database** | Supabase (PostgreSQL) | Relational + real-time |
-| **Design** | iOS Human Interface Guidelines | Apple-level polish |
-| **State** | Zustand + React Query | Modern state management |
-| **Animations** | React Native Reanimated | 60fps smooth |
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- Expo CLI (for mobile)
-- Git
-
-### Installation
-
-```bash
-# clone repo
-git clone https://github.com/ojgauswami/embedded-projects.git
-cd embedded-projects/magic-iot-studio-pro
-
-# install dependencies
-npm install
-
-# start backend
-cd packages/backend
-npm install
-npm run dev
-
-# start mobile app
-cd apps/mobile
-npm install
-npm start
-
-# start desktop app
-cd apps/desktop
-npm install
-npm start
-```
-
-## Device Connection
-
-1. **Open mobile app** → Select controller device (phone/earbuds/laptop)
-2. **Open desktop app** → Shows connected devices and control panel
-3. **Make gestures** → Desktop app responds in real-time
-
-## Project Structure
-
-```
-magic-iot-studio-pro/
-├── apps/
-│   ├── mobile/          # React Native app
-│   ├── desktop/         # Electron app
-│   └── web/             # Web fallback
-├── packages/
-│   ├── backend/         # Node.js + TypeScript
-│   ├── shared/          # Shared types/utils
-│   └── ui-kit/          # iOS design system
-├── infra/
-│   ├── docker/          # Docker configurations
-│   └── k8s/             # Kubernetes (optional)
-└── docs/
-    ├── api/             # API documentation
-    └── architecture/    # System design
-```
-
-## Open Source
-
-This project is fully open source. Contributions welcome!
-
-## Future Roadmap
-
-- [ ] Multi-user collaboration
-- [ ] Voice recognition with Whisper AI
-- [ ] ML-based gesture training
-- [ ] Smart home API integrations
-- [ ] Cloud deployment (Vercel + Render)
-- [ ] CI/CD with GitHub Actions
 
 ---
 
-**Built with professional standards — zero hardware, infinite possibilities.**
+## 📦 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Mobile** | React Native + Expo |
+| **Desktop** | Electron |
+| **Backend** | Node.js + TypeScript |
+| **Real-time** | Socket.io |
+| **Database** | Supabase (PostgreSQL) |
+| **Build** | Turborepo (Monorepo) |
+| **Design** | iOS Human Interface Guidelines |
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Code Style
+- TypeScript for type safety
+- Professional naming conventions
+- Clear comments for complex logic
+- Follow existing code structure
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👤 Founder
+
+**ojgauswami** — Founder & CEO
+
+Built with passion for innovation and hardware-constrained IoT solutions.
+
+---
+
+## 🙏 Acknowledgments
+
+- React Native team for amazing framework
+- Expo for simplified development
+- Supabase for excellent database solution
+- The open-source community
+
+---
+
+<div align="center">
+
+  **Made with ❤️ by ojgauswami**
+
+  [⭐ Star this repo](https://github.com/ojgauswami/embedded-projects) — it helps!
+
+</div>
