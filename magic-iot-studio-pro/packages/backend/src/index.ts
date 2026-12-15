@@ -3,11 +3,11 @@ import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { db } from './database';
+import { firebaseService } from './database/firebase';
+import { securityService } from './services/security';
 import { gestureService } from './services/gesture';
 import { voiceService } from './services/voice';
 import { Device, DeviceType, GestureData, VoiceCommand, IoTControl } from './types';
-// fix: import IoTControl from correct path
 
 dotenv.config();
 
@@ -27,19 +27,29 @@ app.use(express.json());
 const connectedDevices = new Map<string, Device>();
 const socketToDevice = new Map<string, string>(); // socket.id -> device.id
 
+// rate limiting middleware
+app.use((req, res, next) => {
+  const clientId = req.ip || 'unknown';
+  if (!securityService.checkRateLimit(clientId)) {
+    return res.status(429).json({ error: 'Too many requests' });
+  }
+  next();
+});
+
 // health check
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'ok',
     connectedDevices: connectedDevices.size,
-    timestamp: new Date()
+    timestamp: new Date(),
+    version: '2.0.0'
   });
 });
 
 // get all devices
 app.get('/api/devices', async (req, res) => {
   try {
-    const devices = await db.getDevices();
+    const devices = await firebaseService.getDevices();
     res.json(devices);
   } catch (error) {
     console.error('Error fetching devices:', error);
@@ -57,7 +67,15 @@ app.post('/api/devices', async (req, res) => {
       return res.status(400).json({ error: 'Invalid device data' });
     }
 
-    await db.registerDevice(device);
+    // sanitize input
+    device.name = securityService.sanitizeInput(device.name);
+
+    // check for suspicious activity
+    if (securityService.detectSuspiciousActivity(device)) {
+      return res.status(400).json({ error: 'Suspicious activity detected' });
+    }
+
+    await firebaseService.registerDevice(device);
     connectedDevices.set(device.id, device);
     res.json({ success: true, device });
   } catch (error) {
@@ -75,7 +93,7 @@ io.on('connection', (socket) => {
     try {
       connectedDevices.set(device.id, device);
       socketToDevice.set(socket.id, device.id);
-      await db.updateDeviceStatus(device.id, true);
+      await firebaseService.updateDeviceStatus(device.id, true);
       io.emit('device:connected', device);
     } catch (error) {
       console.error('Error connecting device:', error);
@@ -88,7 +106,7 @@ io.on('connection', (socket) => {
     try {
       connectedDevices.delete(deviceId);
       socketToDevice.delete(socket.id);
-      await db.updateDeviceStatus(deviceId, false);
+      await firebaseService.updateDeviceStatus(deviceId, false);
       io.emit('device:disconnected', deviceId);
     } catch (error) {
       console.error('Error disconnecting device:', error);
@@ -164,10 +182,14 @@ io.on('connection', (socket) => {
   socket.on('iot:action', async (action: IoTControl) => {
     try {
       console.log('IoT action received:', action);
+      // sanitize input
+      if (action.device && action.device.name) {
+        action.device.name = securityService.sanitizeInput(action.device.name);
+      }
       // broadcast to all clients
       io.emit('iot:action', action);
-      // log to database
-      await db.logAction(action);
+      // log to Firebase database
+      await firebaseService.logAction(action);
     } catch (error) {
       console.error('Error processing IoT action:', error);
     }
@@ -182,7 +204,7 @@ io.on('connection', (socket) => {
       connectedDevices.delete(deviceId);
       socketToDevice.delete(socket.id);
       try {
-        await db.updateDeviceStatus(deviceId, false);
+        await firebaseService.updateDeviceStatus(deviceId, false);
         io.emit('device:disconnected', deviceId);
       } catch (error) {
         console.error('Error updating device status:', error);

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
+import * as Haptics from 'expo-haptics';
 
 const { width } = Dimensions.get('window');
 
@@ -9,61 +11,116 @@ export default function DeviceSelectionScreen() {
   const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
 
   const devices = [
-    { id: 'phone', name: 'This Phone', type: 'phone', icon: '📱', description: 'Motion sensors + Touch' },
-    { id: 'earbuds', name: 'Wireless Earbuds', type: 'earbuds', icon: '🎧', description: 'Voice + Audio patterns' },
-    { id: 'laptop', name: 'Laptop', type: 'laptop', icon: '💻', description: 'Keyboard + Camera' },
+    {
+      id: 'phone',
+      name: 'This Phone',
+      description: 'Use motion sensors for gestures',
+      icon: '📱',
+      features: ['Accelerometer', 'Gyroscope', 'Touch'],
+      color: '#007AFF',
+      recommended: true,
+    },
+    {
+      id: 'earbuds',
+      name: 'Wireless Earbuds',
+      description: 'Voice commands & audio patterns',
+      icon: '🎧',
+      features: ['Voice Control', 'Audio Patterns', 'Quick Actions'],
+      color: '#AF52DE',
+      recommended: false,
+    },
+    {
+      id: 'laptop',
+      name: 'Laptop/Desktop',
+      description: 'Keyboard, mouse & camera',
+      icon: '💻',
+      features: ['Keyboard Shortcuts', 'Mouse Gestures', 'Camera Tracking'],
+      color: '#30D158',
+      recommended: false,
+    },
   ];
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Animated.Text entering={FadeIn.duration(500)} style={styles.title}>
-          Select Controller
-        </Animated.Text>
-        <Animated.Text entering={FadeIn.delay(200).duration(500)} style={styles.subtitle}>
-          Choose which device controls your system
-        </Animated.Text>
-      </View>
+  const handleSelect = (deviceId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setSelectedDevice(deviceId);
+    // Navigate to corresponding control screen
+  };
 
-      <ScrollView style={styles.deviceList} showsVerticalScrollIndicator={false}>
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
+      {/* Header */}
+      <BlurView intensity={80} style={styles.header}>
+        <View style={styles.headerContent}>
+          <Animated.Text entering={FadeIn.duration(600)} style={styles.title}>
+            Choose Your Controller
+          </Animated.Text>
+          <Animated.Text entering={FadeIn.delay(200).duration(600)} style={styles.subtitle}>
+            Select how you want to control your smart home
+          </Animated.Text>
+        </View>
+      </BlurView>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {devices.map((device, index) => (
           <Animated.View
             key={device.id}
-            entering={SlideInRight.delay(index * 100).duration(400)}
+            entering={FadeInDown.delay(300 + index * 150).duration(500)}
+            style={styles.deviceCard}
           >
             <TouchableOpacity
               style={[
-                styles.deviceCard,
-                selectedDevice === device.id && styles.selectedCard
+                styles.deviceButton,
+                selectedDevice === device.id && styles.deviceButtonSelected,
               ]}
-              onPress={() => setSelectedDevice(device.id)}
+              onPress={() => handleSelect(device.id)}
               activeOpacity={0.7}
             >
-              <View style={styles.deviceIconContainer}>
-                <Text style={styles.deviceIcon}>{device.icon}</Text>
+              <View style={styles.deviceHeader}>
+                <View style={[styles.deviceIconContainer, { backgroundColor: device.color + '20' }]}>
+                  <Text style={styles.deviceIcon}>{device.icon}</Text>
+                </View>
+                <View style={styles.deviceInfo}>
+                  <View style={styles.deviceNameRow}>
+                    <Text style={styles.deviceName}>{device.name}</Text>
+                    {device.recommended && (
+                      <View style={styles.recommendedBadge}>
+                        <Text style={styles.recommendedText}>Recommended</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.deviceDescription}>{device.description}</Text>
+                </View>
+                <View style={[
+                  styles.radioButton,
+                  selectedDevice === device.id && styles.radioButtonSelected,
+                ]}>
+                  {selectedDevice === device.id && <View style={styles.radioButtonInner} />}
+                </View>
               </View>
-              <View style={styles.deviceInfo}>
-                <Text style={styles.deviceName}>{device.name}</Text>
-                <Text style={styles.deviceDescription}>{device.description}</Text>
-                <Text style={styles.deviceType}>{device.type}</Text>
+
+              <View style={styles.featuresContainer}>
+                {device.features.map((feature, idx) => (
+                  <View key={idx} style={styles.featureTag}>
+                    <Text style={styles.featureText}>{feature}</Text>
+                  </View>
+                ))}
               </View>
-              <View style={[
-                styles.statusDot,
-                selectedDevice === device.id ? styles.statusActive : styles.statusInactive
-              ]} />
             </TouchableOpacity>
           </Animated.View>
         ))}
-      </ScrollView>
 
-      <Animated.View entering={FadeIn.delay(400).duration(500)} style={styles.continueContainer}>
-        <TouchableOpacity 
-          style={[styles.continueButton, !selectedDevice && styles.continueButtonDisabled]}
-          disabled={!selectedDevice}
-        >
-          <Text style={styles.continueText}>Continue</Text>
-        </TouchableOpacity>
-      </Animated.View>
+        {/* Info Card */}
+        <Animated.View entering={FadeInDown.delay(800).duration(500)} style={styles.infoCard}>
+          <BlurView intensity={60} style={styles.infoBlur}>
+            <Text style={styles.infoTitle}>💡 Pro Tip</Text>
+            <Text style={styles.infoText}>
+              You can switch between devices anytime. The app will remember your preference.
+            </Text>
+          </BlurView>
+        </Animated.View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -74,45 +131,54 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   header: {
-    padding: 32,
-    paddingTop: 60,
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  headerContent: {
+    paddingTop: 10,
   },
   title: {
-    fontSize: 36,
-    fontWeight: 'bold',
+    fontSize: 34,
+    fontWeight: '700',
     color: '#fff',
-    letterSpacing: -0.5,
+    letterSpacing: -1,
+    marginBottom: 8,
   },
   subtitle: {
     fontSize: 17,
     color: '#8E8E93',
-    marginTop: 12,
-    lineHeight: 24,
+    fontWeight: '400',
   },
-  deviceList: {
+  content: {
     flex: 1,
-    padding: 20,
+    paddingTop: 24,
   },
   deviceCard: {
+    paddingHorizontal: 24,
+    marginBottom: 20,
+  },
+  deviceButton: {
+    backgroundColor: 'rgba(28, 28, 30, 0.8)',
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  deviceButtonSelected: {
+    borderColor: '#007AFF',
+    backgroundColor: 'rgba(0, 122, 255, 0.1)',
+  },
+  deviceHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(28, 28, 30, 0.8)',
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  selectedCard: {
-    backgroundColor: 'rgba(0, 122, 255, 0.2)',
-    borderColor: '#007AFF',
-    borderWidth: 2,
+    marginBottom: 20,
   },
   deviceIconContainer: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 20,
@@ -123,56 +189,85 @@ const styles = StyleSheet.create({
   deviceInfo: {
     flex: 1,
   },
+  deviceNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+    gap: 8,
+  },
   deviceName: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
     color: '#fff',
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
+  },
+  recommendedBadge: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  recommendedText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#fff',
   },
   deviceDescription: {
+    fontSize: 16,
+    color: '#8E8E93',
+    fontWeight: '400',
+  },
+  radioButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioButtonSelected: {
+    borderColor: '#007AFF',
+  },
+  radioButtonInner: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#007AFF',
+  },
+  featuresContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  featureTag: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  featureText: {
+    fontSize: 13,
+    color: '#fff',
+    fontWeight: '500',
+  },
+  infoCard: {
+    margin: 24,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  infoBlur: {
+    padding: 20,
+  },
+  infoTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#fff',
+    marginBottom: 8,
+  },
+  infoText: {
     fontSize: 15,
     color: '#8E8E93',
-    marginTop: 4,
-  },
-  deviceType: {
-    fontSize: 13,
-    color: '#48484A',
-    marginTop: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  statusDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  statusActive: {
-    backgroundColor: '#007AFF',
-    shadowColor: '#007AFF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-  },
-  statusInactive: {
-    backgroundColor: '#3C3C3E',
-  },
-  continueContainer: {
-    padding: 24,
-    paddingBottom: 32,
-  },
-  continueButton: {
-    padding: 20,
-    backgroundColor: '#007AFF',
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  continueButtonDisabled: {
-    backgroundColor: '#3C3C3E',
-  },
-  continueText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#fff',
-    letterSpacing: -0.3,
+    lineHeight: 22,
   },
 });

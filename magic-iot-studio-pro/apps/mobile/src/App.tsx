@@ -1,17 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from 'react-native';
+import * as Updates from 'expo-updates';
 
 import HomeScreen from './screens/HomeScreen';
 import DeviceSelectionScreen from './screens/DeviceSelection';
 import GestureControlScreen from './screens/GestureControl';
 import EarbudsControlScreen from './screens/EarbudsControl';
+import { updateService } from '../../packages/backend/src/services/updates';
 
 const Tab = createBottomTabNavigator();
 
 export default function App() {
+  useEffect(() => {
+    // Check for OTA updates on app launch
+    if (!__DEV__) {
+      updateService.checkForUpdates();
+    }
+  }, []);
+
   return (
     <NavigationContainer>
       <StatusBar style="light" />
