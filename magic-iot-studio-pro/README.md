@@ -17,27 +17,41 @@
   </p>
 
   <h3 align="center">
-    <a href="#download">Download</a> •
+    <a href="https://github.com/ojgauswami/embedded-projects/releases/latest">⬇️ Download APK</a> •
     <a href="#features">Features</a> •
     <a href="#installation">Installation</a> •
     <a href="#architecture">Architecture</a> •
     <a href="#contributing">Contributing</a>
   </h3>
 
+  <p align="center">
+    <a href="https://github.com/ojgauswami/embedded-projects/releases/latest">
+      <img src="https://img.shields.io/badge/📱_Download_APK-v2.0.0-green?style=for-the-badge&logo=android" alt="Download APK" width="300">
+    </a>
+  </p>
+
 </div>
 
 ---
 
-## 📱 Download Latest APK
+## 🚀 Quick Install (30 Seconds)
 
-**[⬇️ Download Magic IoT Studio Pro v2.0.0](https://github.com/ojgauswami/embedded-projects/releases/latest)**
+### For Android Users:
+1. **Click the green "Download APK" button above**
+2. **Allow installation from unknown sources** (Settings → Security)
+3. **Tap the downloaded APK file**
+4. **Done!** App is installed and ready to use
 
-**Latest Release:** December 15, 2026  
-**What's New:** iOS 18 UI/UX, Firebase backend, OTA updates, security enhancements
+### For Desktop Users:
+```bash
+git clone https://github.com/ojgauswami/embedded-projects.git
+cd embedded-projects/magic-iot-studio-pro/apps/desktop
+npm install
+npm start
+```
 
-[View All Releases & Release Notes](RELEASES.md)
-
----
+### For Developers:
+See [Installation Guide](#installation) below for full setup instructions.
 
 ## 🚀 Overview
 
